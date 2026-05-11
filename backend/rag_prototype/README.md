@@ -64,3 +64,45 @@ POST 範例 body：
 回傳中會包含：
 - `debug_metrics`：整體統計（chunk數、spot過濾前後、group合併前後）
 - `debug_samples`：被過濾掉的景點樣本與原因、被丟棄的分組段落樣本
+
+## 6) Evaluation (Recommendation 1: RAGAS)
+
+This project now includes a practical evaluation harness so you can measure RAG quality before demo day.
+
+### Files
+- `eval_ragas.py`: evaluation runner
+- `eval_seed_questions.jsonl`: seed questions dataset (JSONL)
+- `requirements-eval.txt`: optional dependencies for RAGAS evaluation
+
+### Install optional evaluation dependencies
+```bash
+pip install -r requirements-eval.txt
+```
+
+### Run backend API first
+```bash
+cd backend/rag_prototype
+.venv\Scripts\activate
+uvicorn api_server:app --host 127.0.0.1 --port 8010
+```
+
+### Run baseline evaluation (no RAGAS)
+```bash
+python eval_ragas.py --dataset eval_seed_questions.jsonl --api-base http://127.0.0.1:8010 --debug
+```
+
+Output files are written to `eval_outputs/`:
+- `rag_eval_samples_*.jsonl`
+- `rag_eval_summary_*.json`
+
+### Run with RAGAS metrics (requires OPENAI_API_KEY)
+```bash
+set OPENAI_API_KEY=your_key_here
+python eval_ragas.py --dataset eval_seed_questions.jsonl --run-ragas --eval-model gpt-4o-mini --eval-embedding-model text-embedding-3-small
+```
+
+RAGAS section in summary includes metrics like:
+- `faithfulness`
+- `answer_relevancy`
+- `context_precision`
+- `context_recall` (only if ground truth is provided)
